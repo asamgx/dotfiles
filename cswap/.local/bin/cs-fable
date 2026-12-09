@@ -1,0 +1,28 @@
+#!/bin/bash
+# Fable mode for claude-swap. Run before `/model claude-fable-5-2` (inside Claude Code: `! cs-fable`).
+# Moves the default login to an account with Fable left, preferring any account other than the
+# main one, and makes auto-switch count Fable so it won't move to an account with none left.
+# The main account is CSWAP_MAIN_ACCOUNT (slot number, default 1).
+set -euo pipefail
+main="${CSWAP_MAIN_ACCOUNT:-1}"
+
+cswap config set autoswitch.model Fable >/dev/null
+# The menu bar's auto-switch reads its settings only when it starts.
+svc="gui/$(id -u)/com.cswap.menubar"
+if launchctl print "$svc" >/dev/null 2>&1; then
+  launchctl kickstart -k "$svc"
+fi
+
+n=$(cswap list --json 2>/dev/null | jq -r --argjson main "$main" '
+  [.accounts[]
+   | select(.number != $main and (.disabled | not) and .usageStatus == "ok")
+   | {n: .number,
+      f: ([.usage.scoped[]? | select(.name == "Fable") | .pct] | first // 100),
+      h: (.usage.fiveHour.pct // 0),
+      r: (.usage.sevenDay.resetsAt // "9999")}
+   | select(.f < 90 and .h < 90)]
+  # Soonest weekly reset first: the order priority-consume-first uses within a tier.
+  | sort_by(.r) | first | .n // $main')
+
+cswap switch "$n"
+echo "Fable mode on account $n. Wait ~30s, then /model claude-fable-5-2"

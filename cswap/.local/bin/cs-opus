@@ -1,0 +1,31 @@
+#!/bin/bash
+# Opus mode for claude-swap. Run before `/model claude-opus-5-5` (inside Claude Code: `! cs-opus`).
+# Stops auto-switch from counting Fable, so accounts with no Fable left are usable again for Opus,
+# and moves the default login off the main account to the usable account whose weekly limit
+# resets soonest (the order auto-switch uses, so it doesn't move the login again).
+# The main account is CSWAP_MAIN_ACCOUNT (slot number, default 1).
+set -euo pipefail
+main="${CSWAP_MAIN_ACCOUNT:-1}"
+
+cswap config unset autoswitch.model >/dev/null
+# The menu bar's auto-switch reads its settings only when it starts.
+svc="gui/$(id -u)/com.cswap.menubar"
+if launchctl print "$svc" >/dev/null 2>&1; then
+  launchctl kickstart -k "$svc"
+fi
+
+n=$(cswap list --json 2>/dev/null | jq -r --argjson main "$main" '
+  [.accounts[]
+   | select(.number != $main and (.disabled | not) and .usageStatus == "ok")
+   | {n: .number, m: ([.usage.fiveHour.pct // 0, .usage.sevenDay.pct // 0] | max),
+      r: (.usage.sevenDay.resetsAt // "9999")}
+   | select(.m < 90)]
+  # Soonest weekly reset first: the order priority-consume-first uses within a tier.
+  | sort_by(.r) | first | .n // empty')
+
+if [ -n "$n" ]; then
+  cswap switch "$n"
+else
+  echo "Every other account is near its limits; staying on the current account."
+fi
+echo "Opus mode. Wait ~30s, then /model claude-opus-5-5"
