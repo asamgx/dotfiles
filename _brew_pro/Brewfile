@@ -7,8 +7,6 @@ tap "oven-sh/bun", trusted: true
 
 # Portable ASCII art graphics library
 brew "aalib"
-# Microsoft Azure CLI 2.0
-brew "azure-cli"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Resource monitor. C++ version and continuation of bashtop and bpytop
@@ -25,6 +23,8 @@ brew "charmbracelet/tap/skate"
 brew "cloud-sql-proxy"
 # Console Matrix
 brew "cmatrix"
+# GNU File, Shell, and Text utilities
+brew "coreutils"
 # Apjanke's fork of the classic cowsay project
 brew "cowsay"
 # Securely send things from one computer to another
@@ -110,13 +110,13 @@ brew "nvm"
 # Create, run, and share large language models (LLMs)
 brew "ollama"
 # Cryptography and SSL/TLS Toolkit
-brew "openssl@3", link: true
+brew "openssl@3"
 # Incredibly fast JavaScript runtime, bundler, transpiler and package manager - all in one.
 brew "oven-sh/bun/bun"
 # Password manager
 brew "pass"
-# Execute binaries from Python packages in isolated environments
-brew "pipx"
+# Package compiler and linker metadata toolkit
+brew "pkgconf"
 # PDF rendering library (based on the xpdf-3.0 code base)
 brew "poppler"
 # Object-relational database system
@@ -125,10 +125,6 @@ brew "postgresql@17", link: true
 brew "postgresql@18"
 # Modern API client that lives in your terminal
 brew "posting"
-# Python version management
-brew "pyenv"
-# Pyenv plugin to manage virtualenv
-brew "pyenv-virtualenv"
 # Fast type checker and IDE for Python
 brew "pyrefly"
 # Static type checker for Python
@@ -155,10 +151,10 @@ brew "starship"
 brew "stow"
 # Tool Command Language
 brew "tcl-tk@8"
+# Modernized, complete, self-contained TeX/LaTeX engine
+brew "tectonic"
 # User interface to the TELNET protocol
 brew "telnet"
-# Programmatically correct mistyped console commands
-brew "thefuck"
 # Terminal multiplexer
 brew "tmux"
 # Display directories as trees (with optional color/HTML output)
@@ -192,13 +188,9 @@ brew "zsh-syntax-highlighting"
 # ZSH plugin that reminds you to use existing aliases for commands you just typed
 brew "zsh-you-should-use"
 
-# Chromium based browser
-cask "arc"
-# Tool to flash OS images to SD cards & USB drives
-cask "balenaetcher"
 # Compare files and folders
 cask "beyond-compare"
-# Desktop password and login vault
+# Open source desktop password manager with encrypted vault and autofilling
 cask "bitwarden"
 # 3D creation suite
 cask "blender"
@@ -216,7 +208,13 @@ cask "codex"
 cask "dbeaver-community"
 # Voice and text chat software
 cask "discord"
+# Tool to flash OS images to SD cards & USB drives
+cask "etcher"
+# JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
+# Geometric sans serif typeface for Latin and Cyrillic
+cask "font-raleway"
+# Icon-only font providing Nerd Fonts symbols for terminal fallback
 cask "font-symbols-only-nerd-font"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
@@ -270,6 +268,8 @@ cask "postman"
 cask "proxifier"
 # Control your tools with a few keystrokes
 cask "raycast"
+# PDF reader and note-taking application
+cask "skim"
 # Team communication and collaboration software
 cask "slack"
 # Music streaming service
@@ -286,6 +286,8 @@ cask "sublime-text"
 cask "syncthing-app"
 # JDK from the Eclipse Foundation (Adoptium)
 cask "temurin@21"
+# Web browser
+cask "thebrowsercompany-dia"
 # Open-source BitTorrent client
 cask "transmission"
 # Open-source code editor
