@@ -17,7 +17,7 @@ fi
 export LANG=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 export EDITOR=/opt/homebrew/bin/nvim
-export TERM=xterm-256color
+# TERM is left to the terminal (Ghostty: xterm-ghostty, tmux: tmux-256color); see ssh() below.
 export XDG_CONFIG_HOME="$HOME/.config"
 export DOTFILES="$HOME/dotfiles"
 # Set by `brew shellenv` in .zprofile; fallback for shells that skipped it
@@ -42,7 +42,16 @@ esac
 ## Aliases
 
 # Random
-alias please='sudo $(fc -ln -1)'
+# Re-run the previous command with sudo. eval keeps its quotes, pipes and globs intact (unlike
+# `sudo $(fc -ln -1)`, which split it on spaces). Like `sudo !!`, a redirect still runs as you.
+# `please` used to be an alias; drop it so `rezsh` in an older shell picks up this function (an alias
+# wins over a function), and use `function name {`, which, unlike `name() {`, is never alias-expanded.
+unalias please 2>/dev/null
+function please {
+  local last=$(fc -ln -1)
+  print -r -- "sudo $last"
+  eval "sudo $last"
+}
 alias ccat='bat'
 alias weather='curl wttr.in'
 alias path='echo -e ${PATH//:/\\n}'
@@ -107,13 +116,14 @@ alias gcpinfo="gcloud info"
 alias gcpdauth="gcloud auth application-default login"
 alias gcpauth="gcloud auth login"
 
-# Azure
-alias azlist="az account list --output table"
-alias azuse="az account set --subscription"
-alias azshow="az account show"
-alias azlogin="az login"
-alias azlogout="az logout"
-alias azacr="az acr login --name"
+# SSH: remote hosts may not have terminfo for xterm-ghostty or tmux-256color ("unknown terminal
+# type", broken backspace/colors), so send the universally known xterm-256color instead.
+ssh() {
+  case $TERM in
+    xterm-ghostty|tmux*) TERM=xterm-256color command ssh "$@" ;;
+    *) command ssh "$@" ;;
+  esac
+}
 
 # GitHub
 _gh_cache_user() {
@@ -166,6 +176,7 @@ alias cclatest='brew upgrade --cask claude-code@latest'
 
 # Python
 alias aple='source .venv/bin/activate'
+alias playground='source ~/.venvs/playground/bin/activate'   # scratch venv (was the pyenv-virtualenv "playground")
 
 # claude-code
 alias lcc="CLAUDE_CODE_NO_FLICKER=1 claude"
@@ -244,28 +255,19 @@ alias meditate='while true; do clear && fortune | lolcat; sleep 5; done'
 ############################################
 
 
-## Python (pipx and Homebrew python PATH entries live in .zprofile)
-# PyEnv
-export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init - zsh)"
+## Python: uv manages Pythons, venvs and tools (see ~/.config/uv/uv.toml); no pyenv.
+# `python`/`python3` come from ~/.local/bin, which .zprofile puts first on PATH.
 
-## Go
+## Go (GOROOT is left unset: the go binary finds its own install, per Go's docs)
 export GOPATH=$HOME/go
-export GOROOT="$HOMEBREW_PREFIX/opt/go/libexec"
-export PATH=$PATH:$GOROOT/bin:$GOPATH/bin
+export PATH=$PATH:$GOPATH/bin
 
-# Zsh Plugins
-source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# Zsh Plugins (syntax-highlighting + history-substring-search are sourced at the end of this file)
 source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source $HOMEBREW_PREFIX/share/zsh-you-should-use/you-should-use.plugin.zsh
-source $HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh
 
 # Zoxide
 [[ $- == *i* ]] && eval "$(zoxide init --cmd cd zsh)"
-
-bindkey '^[[A' history-substring-search-up
-bindkey '^[[B' history-substring-search-down
 
 # FZF key bindings and fuzzy completion
 source <(fzf --zsh)
@@ -299,11 +301,6 @@ nvm() {
 # Nap
 export NAP_CONFIG="$XDG_CONFIG_HOME/nap/config.yaml"
 
-# ---- TheFuck -----
-# thefuck alias
-eval $(thefuck --alias)
-alias fk='fuck'
-
 
 # Tmuxifier
 export PATH="$HOME/.tmux/plugins/tmuxifier/bin:$PATH"
@@ -332,6 +329,13 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 # Brewsync
 source <(brewsync completion zsh)
+
+# Syntax highlighting must load after every plugin/widget above (its docs: "at the end of .zshrc"),
+# and history-substring-search must load after it.
+source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source $HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
 
 # Machine-only settings and secrets (untracked; keep this last so it can override anything above)
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local

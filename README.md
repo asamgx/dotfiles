@@ -102,6 +102,7 @@ running those steps.
 - **nvim** - Neovim configuration with LazyVim
 - **git** - Git configuration and aliases
 - **lazygit** - Terminal UI for git commands
+- **uv** - uv config: only uv-managed Pythons, so Homebrew Python upgrades can't break uv tools
 - **ssh** - SSH client configuration (reference copy only, not stowed)
 
 ### Editors & IDEs
@@ -114,6 +115,7 @@ running those steps.
 - **colorscripts** - Color scripts shown when a shell starts (from Derek Taylor's shell-color-scripts; credits in `colorscripts/.local/share/colorscripts/CREDITS.md`)
 - **brewsync** - Shared brewsync config and ignore list (machine detected by hostname)
 - **aerospace** - Tiling window manager
+- **cswap** - `cs-fable` / `cs-opus`: move the Claude Code login to the right claude-swap account when switching models (main account: `CSWAP_MAIN_ACCOUNT`, default 1)
 
 ## Stow Commands
 

@@ -5,6 +5,255 @@ Each entry lists what changed and what to run on every machine that hasn't done 
 "Done on" tracks progress per machine; a machine with steps still open is listed as
 `**machine**: all except step N (reason)`.
 
+## 2026-11-27 — `cswap` package: claude-swap account per Claude model
+
+Done on: **pro**.
+
+### What changed in the repo
+
+- New stow package `cswap` with two scripts in `~/.local/bin`, run inside a Claude Code session
+  (`! cs-fable`, `! cs-opus`) when switching models:
+  - `cs-fable`: sets `autoswitch.model Fable`, restarts the menu bar so its auto-switch reads it, and
+    moves the login to an account with Fable left, preferring accounts other than the main one.
+  - `cs-opus`: unsets `autoswitch.model`, restarts the menu bar, and moves the login to the
+    usable non-main account whose weekly limit resets soonest.
+  - Both pick in the order `priority-consume-first` uses within a tier (soonest weekly reset),
+    so auto-switch doesn't move the login again right after.
+- The main account (kept as the last resort) is `CSWAP_MAIN_ACCOUNT`, default slot 1. Set it in
+  `~/.zshrc.local` on a machine where the main account sits in another slot.
+- Account priorities and the auto-switch strategy are per-machine claude-swap data, not stowed
+  files; step 2 sets them.
+
+### Steps for each machine
+
+1. **Stow the package** (needs `jq`, already in every Brewfile):
+
+   ```sh
+   cd ~/dotfiles && stow cswap
+   ls -l ~/.local/bin/cs-fable ~/.local/bin/cs-opus   # both link into ~/dotfiles/cswap
+   ```
+
+2. **Keep the main account as the last resort.** Only on a machine with claude-swap set up; check
+   which slot is the main account first (`cswap list`). Give every *other* slot priority 10
+   (example for main = 1 with slots 2 and 3), then set the strategy. Safe to re-run:
+
+   ```sh
+   command -v cswap >/dev/null && cswap list
+   cswap priority 2 10 && cswap priority 3 10
+   cswap config set autoswitch.strategy priority-consume-first
+   cswap priority && cswap config get autoswitch.strategy   # verify
+   ```
+
+3. **Start in Opus mode** (also restarts the menu bar if it runs, so it picks up step 2):
+
+   ```sh
+   cs-opus
+   ```
+
+## 2026-11-27 — Drop thefuck and Homebrew python@3.13, safer `please`, git autocorrect
+
+Done on: **pro**.
+
+### What changed in the repo
+
+- **thefuck is gone** (never used, unmaintained since 2022). Its `eval $(thefuck --alias)` started
+  Python on every shell, about half of startup time: 0.15s down to 0.10s.
+- `please` is now a function using `eval "sudo $(fc -ln -1)"`, so the previous command keeps its quotes,
+  pipes and globs. The old alias split it on spaces, so `touch "my file"` became two files.
+- `.gitconfig`: `help.autocorrect = prompt` offers the closest git subcommand on a typo.
+- **Homebrew python@3.13 is gone too.** thefuck was its only formula dependent. VS Code's
+  `python.defaultInterpreterPath` pointed at `/opt/homebrew/bin/python3.13`; it's removed, and the Python
+  extension now discovers interpreters itself (uv's `~/.local/bin/python3`, project `.venv`s). On pro, the
+  only venvs built on it belonged to unused projects and were deleted. They're uv projects with
+  `uv.lock`, so `uv sync` recreates them when needed.
+
+### Steps for each machine
+
+1. **Find venvs built on Homebrew's python@3.13.** Removing it breaks them (`bad interpreter`). Delete
+   those you don't need; `uv sync` (or `uv venv`) rebuilds a project's venv on a uv Python later:
+
+   ```sh
+   find ~/code -maxdepth 5 -name node_modules -prune -o -name pyvenv.cfg -print 2>/dev/null |
+     while read f; do grep -q '^home = .*python@3.13' "$f" && echo "${f%/pyvenv.cfg}"; done
+   ```
+
+2. **Uninstall thefuck, then python@3.13** if nothing else depends on it:
+
+   ```sh
+   brew list thefuck &>/dev/null && brew uninstall thefuck
+   [ -d ~/.config/thefuck ] && mv ~/.config/thefuck ~/.Trash/thefuck-$(date +%Y%m%d)
+   if brew list python@3.13 &>/dev/null && [ -z "$(brew uses --installed python@3.13)" ]; then
+     brew uninstall python@3.13
+   fi
+   brewsync doctor && brewsync dump
+   ```
+
+## 2026-11-27 — Real TERM values, unique PATH, drop azure-cli and pipx
+
+Done on: **pro**: all except step 3 (tmux restart left to the user, it closes open sessions).
+
+### What changed in the repo
+
+- **`.zshrc` no longer forces `TERM=xterm-256color`.** Ghostty's `xterm-ghostty` and tmux's own value now
+  reach programs, which fixes italics, undercurl and key handling in nvim/tmux. tmux sets
+  `default-terminal "tmux-256color"` with `terminal-features ',xterm*:RGB'`. It used to be
+  `screen-256color`, then overridden by `"${TERM}"`.
+- New `ssh()` wrapper in `.zshrc`: sends `TERM=xterm-256color` to remote hosts when the local TERM is
+  `xterm-ghostty` or `tmux*`, since servers often lack terminfo for those.
+- `.zshenv` has `typeset -U path PATH`. Nested login shells (tmux panes) went from 39 PATH entries with
+  10 duplicates to 25.
+- zsh-syntax-highlighting and zsh-history-substring-search (plus their key bindings) are now sourced at
+  the end of `.zshrc`, as their docs require.
+- `GOROOT` is no longer exported. Go finds its own install, and `$GOROOT/bin` duplicated
+  `/opt/homebrew/bin/go`.
+- Azure is gone: azure-cli was deleted from homebrew/core and is no longer used. The `az*` aliases and
+  `$azure` in `starship.toml` are removed. pipx is gone too; `uv tool` replaces it.
+- `brew uninstall azure-cli` autoremoved `pkgconf` (pkg-config, needed by Rust/npm/cgo native builds).
+  It's now installed explicitly and in the pro Brewfile.
+
+### Steps for each machine
+
+1. **Install Ghostty's terminfo into `~/.terminfo`**, so `xterm-ghostty` still resolves when `TERMINFO`
+   isn't set (sudo, cron, scripts). Uses Homebrew's ncurses `tic`; macOS's own is too old for this entry:
+
+   ```sh
+   if ! env -i HOME=$HOME TERM=xterm-ghostty /usr/bin/tput colors &>/dev/null; then
+     brew list ncurses &>/dev/null || brew install ncurses
+     infocmp -x xterm-ghostty > /tmp/xterm-ghostty.src   # run from a Ghostty window
+     /opt/homebrew/opt/ncurses/bin/tic -x -o ~/.terminfo /tmp/xterm-ghostty.src
+   fi
+   env -i HOME=$HOME TERM=xterm-ghostty /usr/bin/tput colors   # should print 256
+   ```
+
+2. **Uninstall azure-cli and pipx**, keeping pkgconf. Log out of Azure first to clear its cached tokens:
+
+   ```sh
+   brew install pkgconf
+   if command -v az &>/dev/null; then az logout 2>/dev/null; az account clear 2>/dev/null; brew uninstall azure-cli; fi
+   [ -d ~/.azure ] && mv ~/.azure ~/.Trash/azure-$(date +%Y%m%d)
+   pipx list --short 2>/dev/null   # must say nothing is installed before removing
+   brew list pipx &>/dev/null && brew uninstall pipx
+   [ -d ~/.local/pipx ] && mv ~/.local/pipx ~/.Trash/pipx-$(date +%Y%m%d)
+   brewsync doctor && brewsync dump
+   ```
+
+3. **Restart tmux** so the new `default-terminal` applies (it's read when the server starts), then check:
+
+   ```sh
+   tmux kill-server   # closes all sessions; save work first
+   tmux new -d -s check 'echo $TERM > /tmp/tmux-term'; sleep 1; cat /tmp/tmux-term; tmux kill-session -t check   # tmux-256color
+   ```
+
+## 2026-11-27 — Drop pyenv; `python` comes from uv
+
+Done on: **pro**.
+
+Run the "uv package" entry below first.
+
+### What changed in the repo
+
+- **pyenv and pyenv-virtualenv are gone.** uv does everything they did: installing Pythons, reading
+  `.python-version`, managing venvs. pyenv's global version was `system`, so `python` failed with
+  "command not found" and `python3` was Apple's 3.9.
+- `.zshrc` no longer runs `pyenv init`. `.zprofile` now puts `~/.local/bin` **first** on PATH (it used to
+  be last), so uv's `python`/`python3` win over Homebrew's and Apple's. It also drops the dead
+  `$HOMEBREW_PREFIX/opt/python/libexec/bin` entry.
+- New `playground` alias activates `~/.venvs/playground`, a uv venv replacing the pyenv-virtualenv
+  `playground`.
+- ruff and pyright come from Homebrew only. With `~/.local/bin` first, uv-tool copies would shadow them.
+- `brew uninstall pyenv` autoremoved `coreutils`, its dependency. `timeout` and the `g*` GNU tools
+  come from it, so it's now installed explicitly and in the pro Brewfile. It also autoremoved
+  `autoconf`, which only pyenv needed.
+
+### Steps for each machine
+
+1. **Remove uv-tool ruff/pyright** so Homebrew's copies win once `~/.local/bin` is first:
+
+   ```sh
+   for t in ruff pyright; do uv tool list | grep -q "^$t " && uv tool uninstall $t; done
+   which ruff pyright   # both should be under /opt/homebrew/bin (after step 5's new shell)
+   ```
+
+2. **Make uv's Python the default `python`/`python3`**:
+
+   ```sh
+   uv python install 3.14 --default
+   ls -l ~/.local/bin/python ~/.local/bin/python3
+   ```
+
+3. **Recreate the playground venv** (only if the pyenv one exists). Its packages are copied over:
+
+   ```sh
+   old=~/.pyenv/versions/playground
+   if [ -x $old/bin/python ] && [ ! -d ~/.venvs/playground ]; then
+     $old/bin/python -m pip list --format=freeze | grep -v '^pip=' > /tmp/playground-reqs.txt
+     uv venv ~/.venvs/playground --python 3.14 && uv pip install --python ~/.venvs/playground -r /tmp/playground-reqs.txt
+   fi
+   ```
+
+4. **Uninstall pyenv, keep coreutils.** `--force` removes every installed version of a formula.
+   coreutils is installed first so autoremove can't take it:
+
+   ```sh
+   brew install coreutils
+   brew list pyenv-virtualenv &>/dev/null && brew uninstall --force pyenv-virtualenv
+   brew list pyenv &>/dev/null && brew uninstall --force pyenv
+   brewsync doctor && brewsync dump   # drops pyenv from this machine's Brewfile and adds coreutils
+   ```
+
+5. **Open a new login shell and verify**, then trash `~/.pyenv`:
+
+   ```sh
+   exec zsh -l
+   which python python3 ruff pyright; python --version   # python/python3 in ~/.local/bin, 3.14.x
+   [ -d ~/.pyenv ] && mv ~/.pyenv ~/.Trash/pyenv-$(date +%Y%m%d)
+   ```
+
+## 2026-11-27 — uv package: uv-managed Pythons only
+
+Done on: **pro**.
+
+### What changed in the repo
+
+- **New `uv` stow package** with `~/.config/uv/uv.toml` setting `python-preference = "only-managed"`.
+  uv tool venvs symlink to the interpreter they were built with. `cswap` was built on Homebrew's
+  `python@3.15`. Homebrew then removed it, and the tool died with
+  `bad interpreter: …/uv/tools/claude-swap/bin/python: no such file or directory`. From now on, uv only
+  uses Pythons it downloaded itself (`~/.local/share/uv/python`), which Homebrew never touches.
+- Existing tool venvs keep whatever interpreter they were built with, so each machine has to rebuild
+  them once (step 3).
+
+### Steps for each machine
+
+1. **Upgrade uv.** Older uv releases only know about release-candidate builds of newer Pythons:
+
+   ```sh
+   brew upgrade uv; uv --version
+   ```
+
+2. **Stow the package.** If `~/.config/uv` already exists as a real folder, move it aside first:
+
+   ```sh
+   [ -d ~/.config/uv ] && [ ! -L ~/.config/uv ] && mv ~/.config/uv ~/.config/uv.bak
+   cd ~/dotfiles && stow uv
+   uv python find   # should print a path under ~/.local/share/uv/python
+   ```
+
+3. **Rebuild every uv tool on a uv-managed Python** (zsh). Each tool keeps its Python minor version;
+   Apple's 3.9 moves to 3.14. Tools already on a managed Python are skipped. `uv tool upgrade` also
+   updates each tool to its latest allowed version:
+
+   ```zsh
+   for t in ~/.local/share/uv/tools/*(/N); do
+     name=${t:t}; target=$(readlink "$t/bin/python")
+     [[ $target == $HOME/.local/share/uv/python/* ]] && { echo "$name: already managed"; continue; }
+     ver=$(sed -n 's/^version_info = \([0-9]*\.[0-9]*\).*/\1/p' "$t/pyvenv.cfg")
+     (( ${ver#3.} < 12 )) && ver=3.14
+     uv tool upgrade --python "$ver" "$name"
+   done
+   for f in ~/.local/share/uv/tools/*/bin/python; do [ -e "$f" ] && echo "OK $f" || echo "BROKEN $f"; done
+   ```
+
 ## 2026-11-09 — Remove oh-my-claudecode, own status line
 
 Done on: **pro**.

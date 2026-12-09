@@ -1,0 +1,7 @@
+# uv user config (~/.config/uv/uv.toml)
+
+# Only use Pythons uv downloaded and manages itself (~/.local/share/uv/python).
+# Tool and project venvs symlink to their interpreter; when one pointed at a Homebrew
+# Python, `brew upgrade`/`cleanup` removing that version broke the tool with
+# "bad interpreter". uv-managed Pythons only change when uv is told to change them.
+python-preference = "only-managed"

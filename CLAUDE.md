@@ -72,7 +72,8 @@ The `.zshrc` detects machine via hostname and sets `$MACHINE` to `air`, `mini`, 
 
 - **Neovim**: LazyVim framework, plugins in `lua/plugins/`, language configs in `lua/plugins/lang/`
 - **Tmux**: TPM plugin manager, Catppuccin theme, prefix `Ctrl+b` (local) / `Ctrl+a` (SSH)
-- **Zsh**: Starship prompt, plugins via Homebrew, integrations with zoxide, fzf, pyenv, nvm
+- **Zsh**: Starship prompt, plugins via Homebrew, integrations with zoxide, fzf, nvm
+- **Python**: uv only (no pyenv). The `uv` package sets `python-preference = "only-managed"`, so venvs and uv tools always link to uv-downloaded Pythons that Homebrew can't remove. `python`/`python3` are uv's default (`uv python install 3.14 --default`) in `~/.local/bin`, which `.zprofile` puts first on PATH. ruff and pyright come from Homebrew, not `uv tool`, since a uv copy in `~/.local/bin` would shadow them.
 - **Claude Code**: the `claude` package holds only hand-written files (`settings.json`, `CLAUDE.md`, `package-manager.json`, `hud/` (status line)). `~/.claude/skills` is a real folder, never stowed: Claude Code syncs account skills into it, and third-party skills come from plugins enabled in `settings.json`. Work-specific `autoMode` entries live in the untracked `~/.claude/automode.local.json`, loaded by a `claude --settings` alias in `~/.zshrc.local`.
 
 ### Public Repo: Never Commit Private Data

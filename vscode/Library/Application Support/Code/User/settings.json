@@ -97,7 +97,6 @@
   "workbench.colorTheme": "Catppuccin Mocha",
   "gitlens.ai.model": "vscode",
   "gitlens.ai.vscode.model": "copilot:gpt-4.1",
-  "python.defaultInterpreterPath": "/opt/homebrew/bin/python3.13",
   "python-envs.pythonProjects": [],
   "settingsSync.ignoredExtensions": [],
   "editor.defaultFormatter": "charliermarsh.ruff",

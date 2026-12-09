@@ -68,7 +68,6 @@ $aws\
 ${custom.gcloud}\
 ${custom.gcloud_prod}\
 $openstack\
-$azure\
 $direnv\
 $env_var\
 $mise\
@@ -258,8 +257,6 @@ symbol = ""
 
 [python]
 symbol = ""
-pyenv_version_name = true
-pyenv_prefix = "ℙ"
 
 [bun]
 symbol = "🍔"

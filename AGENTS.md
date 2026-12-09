@@ -23,6 +23,7 @@ dotfiles/
 ├── brewsync/               # brewsync config + ignore list (shared, current_machine: auto)
 ├── claude/                 # Claude Code settings (hand-written files only; ~/.claude/skills is a real folder)
 ├── colorscripts/           # Shell color scripts shown at shell start (copied from shell-color-scripts, see CREDITS.md)
+├── cswap/                  # cs-fable / cs-opus: claude-swap account per Claude model (~/.local/bin)
 ├── ghostty/                # Terminal emulator
 ├── git/                    # Git configuration
 ├── k9s/                    # Kubernetes UI
@@ -150,7 +151,7 @@ if "test ! -d ~/.tmux/plugins/tpm" \
   - zsh-autosuggestions
   - zsh-you-should-use
   - zsh-history-substring-search
-- **Integrations**: zoxide (smart cd), fzf, thefuck, pyenv, nvm, tmuxifier
+- **Integrations**: zoxide (smart cd), fzf, nvm, tmuxifier
 
 ### Git
 
@@ -214,7 +215,7 @@ The Brewfiles include tooling for:
 
 | Language | Tools |
 |----------|-------|
-| **Python** | pyenv, pyenv-virtualenv, pipx, ruff, uv |
+| **Python** | uv (Pythons, venvs, tools), ruff, pyright |
 | **Go** | golang, golangci-lint, air, delve, gopls, staticcheck |
 | **Node.js** | nvm, bun, pnpm |
 | **TypeScript** | via Node.js tooling |
@@ -227,7 +228,7 @@ The Brewfiles include tooling for:
 
 3. **SSH prefix change**: Tmux automatically switches prefix from `Ctrl+b` to `Ctrl+a` when over SSH to avoid conflicts with nested sessions.
 
-4. **Go paths**: `GOROOT` and `GOPATH` are set in `.zshrc`. GOROOT points to Homebrew's Go installation.
+4. **Go paths**: `GOPATH` is set in `.zshrc` and `$GOPATH/bin` is on PATH. `GOROOT` is left unset; the `go` binary finds its own install.
 
 ## Troubleshooting
 
