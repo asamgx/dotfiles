@@ -19,13 +19,13 @@ vim.keymap.set(
   { desc = "Replace word under cursor" }
 )
 
--- Select all text
-vim.keymap.set("n", "<C-x>", "gg<S-v>G", { desc = "Select all" })
+-- Select all text (<leader>A — <leader>a is the claudecode "+ai" group;
+-- <C-x> left free for Neovim's built-in "decrement number")
+vim.keymap.set("n", "<leader>A", "gg<S-v>G", { desc = "Select all" })
 
 vim.keymap.set("i", "jj", "<Esc>", { silent = true })
 
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Go to previous [D]iagnostic" })
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Go to next [D]iagnostic" })
+-- [d / ]d (prev/next diagnostic) are provided by LazyVim's default keymaps
 
 -- Navigate vim panes better
 -- vim.keymap.set("n", "<c-k>", ":wincmd k<CR>")
