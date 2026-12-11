@@ -290,6 +290,7 @@ case "$(sed -n 's/^project *= *//p' "$f")" in *[Pp][Rr][Oo][Dd]*) ;; *) printf %
 '''
 when = true
 shell = ["sh"]
+ignore_timeout = true # Only reads local files; can exceed the timeout when tmux restores many panes at once
 format = '([☁️ $output]($style) )'
 style = "bold blue"
 
@@ -303,6 +304,7 @@ case "$(sed -n 's/^project *= *//p' "$f")" in *[Pp][Rr][Oo][Dd]*) printf %s "${c
 '''
 when = true
 shell = ["sh"]
+ignore_timeout = true # Only reads local files; can exceed the timeout when tmux restores many panes at once
 format = '([☁️ $output]($style) )'
 style = "bold red"
 
