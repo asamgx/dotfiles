@@ -5,6 +5,45 @@ Each entry lists what changed and what to run on every machine that hasn't done 
 "Done on" tracks progress per machine; a machine with steps still open is listed as
 `**machine**: all except step N (reason)`.
 
+## 2026-12-16 — Lean 4: elan from Homebrew, lean.nvim
+
+Done on: **pro**.
+
+### What changed in the repo
+
+- `_brew_pro/Brewfile`: `elan-init` (Lean's toolchain manager) and `resvg`. Homebrew's elan
+  puts `elan`, `lean` and `lake` in `/opt/homebrew/bin`, so nothing goes in the shell config (the
+  curl installer would append `source ~/.elan/env` to the stowed `.zprofile`). elan picks each
+  project's Lean version from its `lean-toolchain` file; don't install Homebrew's `lean` formula.
+- `nvim/.config/nvim/lua/plugins/lang/lean.lua`: Julian/lean.nvim (needs nvim 0.12+). It starts
+  the Lean server itself, so don't add `leanls` through Mason. `resvg` lets its infoview draw
+  ProofWidgets SVGs inline in Ghostty; without it only those pictures are missing.
+
+### Steps for each machine
+
+1. **Install elan and resvg, then set the default toolchain** (downloads Lean the first time):
+
+   ```sh
+   for f in elan-init resvg; do brew list "$f" &>/dev/null || brew install "$f"; done
+   elan default leanprover/lean4:stable
+   which lean && lean --version   # /opt/homebrew/bin/lean, Lean (version 4.x ...)
+   ```
+
+2. **Install lean.nvim** at the commit pinned in `lazy-lock.json`:
+
+   ```sh
+   nvim --headless "+Lazy! restore lean.nvim" +qa
+   ls ~/.local/share/nvim/lazy/lean.nvim/lua/lean   # verify
+   ```
+
+3. **Record the packages in this machine's Brewfile** (check `brewsync doctor` names the right
+   machine first):
+
+   ```sh
+   brewsync doctor && brewsync dump
+   grep -E '"(elan-init|resvg)"' ~/Brewfile   # verify
+   ```
+
 ## 2026-11-27 — `cswap` package: claude-swap account per Claude model
 
 Done on: **pro**.
