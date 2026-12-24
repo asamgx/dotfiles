@@ -5,6 +5,53 @@ Each entry lists what changed and what to run on every machine that hasn't done 
 "Done on" tracks progress per machine; a machine with steps still open is listed as
 `**machine**: all except step N (reason)`.
 
+## 2026-12-23 — macOS 27: update Xcode and the Command Line Tools
+
+Done on: **pro**.
+
+### What changed in the repo
+
+- Nothing; this is a machine-only fix. After the upgrade to macOS 27, `brew upgrade` tried to rebuild
+  `pkgconf` (built on macOS 26) and failed: Homebrew refuses an Xcode or Command Line Tools older
+  than the OS. It checks both, even though only the Command Line Tools are the active toolchain.
+
+### Steps for each machine
+
+Only for a machine already on macOS 27 (`sw_vers -productVersion`). On an older macOS, leave this
+entry open and come back after the upgrade.
+
+1. **Check what is outdated.** Skip step 2 or 3 if that tool already shows 27 or later:
+
+   ```sh
+   brew config | grep -E '^(macOS|CLT|Xcode):'
+   ```
+
+2. **Update the Command Line Tools** (user-run, needs `sudo`). Try System Settings > General >
+   Software Update first. If it offers nothing, reinstall them; the folder has to go first because
+   `xcode-select --install` stops when it finds an existing copy, however old:
+
+   ```sh
+   sudo rm -rf /Library/Developer/CommandLineTools
+   sudo xcode-select --install   # click Install in the popup and wait for it to finish
+   ```
+
+3. **Update Xcode and accept its license** (user-run, needs `sudo`; large download). `DEVELOPER_DIR`
+   is needed because `xcodebuild` doesn't work with the Command Line Tools active:
+
+   ```sh
+   mas upgrade 497799835   # or the App Store
+   sudo DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -license accept
+   ```
+
+4. **Rebuild pkgconf if it is installed, then verify:**
+
+   ```sh
+   if brew list pkgconf &>/dev/null; then brew reinstall pkgconf; fi
+   xcode-select -p   # /Library/Developer/CommandLineTools
+   brew config | grep -E '^(CLT|Xcode):'   # both 27 or later
+   brew doctor 2>&1 | grep -iE 'xcode|command line tools|pkgconf'   # prints nothing
+   ```
+
 ## 2026-12-16 — Lean 4: elan from Homebrew, lean.nvim
 
 Done on: **pro**.
