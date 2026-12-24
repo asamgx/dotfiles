@@ -5,6 +5,77 @@ Each entry lists what changed and what to run on every machine that hasn't done 
 "Done on" tracks progress per machine; a machine with steps still open is listed as
 `**machine**: all except step N (reason)`.
 
+## 2026-12-24 — Private companion repo, machine guide for agents
+
+Done on: **mini**, **pro**.
+
+### What changed in the repo
+
+- `claude/.claude/CLAUDE.md` points agents to `~/.config/dotfiles/machines.md`, which comes from the
+  private repo `asamgx/dotfiles-private` along with SSH host entries for my machines.
+- `leak-patterns` moves to the private repo too, replacing the copy in step 5 of the 2026-10-17 entry.
+- `automode.local.json` moves there too, in a `work` package, replacing the copy in step 6 of that entry.
+- `README.md`, `AGENTS.md` and `CLAUDE.md` say what belongs in which repo.
+
+### Steps for each machine
+
+1. **Clone and link the private repo** (stow stops if a real file is in the way; move it aside first):
+
+   ```sh
+   [ -d ~/dotfiles-private ] || git clone git@github.com:asamgx/dotfiles-private.git ~/dotfiles-private
+   mkdir -p ~/.ssh && chmod 700 ~/.ssh
+   stow -d ~/dotfiles-private -t ~ --no-folding agents ssh
+   ```
+
+2. **Leak patterns.** On **pro**, which has the only copy, move it into the private repo, then commit and push that repo:
+
+   ```sh
+   f=.config/dotfiles/leak-patterns
+   [ -L ~/$f ] || mv -n ~/$f ~/dotfiles-private/agents/$f
+   stow -d ~/dotfiles-private -t ~ --no-folding agents
+   git -C ~/dotfiles-private add agents/$f && git -C ~/dotfiles-private status -s
+   ```
+
+   On the others, once pro has pushed:
+
+   ```sh
+   git -C ~/dotfiles-private pull --ff-only && stow -d ~/dotfiles-private -t ~ --no-folding agents
+   test -s ~/.config/dotfiles/leak-patterns && echo ok
+   ```
+
+3. **Work auto-mode rules (work machines only).** On **pro**, check the file has no tokens or passwords, then
+   move it into the private repo, and commit and push that repo:
+
+   ```sh
+   f=.claude/automode.local.json
+   mkdir -p ~/dotfiles-private/work/.claude
+   [ -L ~/$f ] || mv -n ~/$f ~/dotfiles-private/work/$f
+   stow -d ~/dotfiles-private -t ~ --no-folding work
+   git -C ~/dotfiles-private add work/$f && git -C ~/dotfiles-private status -s
+   ```
+
+   On other work machines, once pro has pushed, pull and stow `work`, then add the alias from step 6 of the
+   2026-10-17 entry to `~/.zshrc.local`:
+
+   ```sh
+   git -C ~/dotfiles-private pull --ff-only && stow -d ~/dotfiles-private -t ~ --no-folding work
+   zsh -ic 'alias claude'   # verify, after adding the alias
+   ```
+
+4. **Add this line to `~/.ssh/config`** if it's missing, above the first `Host` block (below OrbStack's
+   `Include`, if present):
+
+   ```
+   Include ~/.ssh/config.d/*.conf
+   ```
+
+5. **Verify:**
+
+   ```sh
+   head -3 ~/.config/dotfiles/machines.md
+   ssh -G mini | grep -E '^(hostname|user) '
+   ```
+
 ## 2026-12-23 — macOS 27: update Xcode and the Command Line Tools
 
 Done on: **pro**.
@@ -54,7 +125,7 @@ entry open and come back after the upgrade.
 
 ## 2026-12-16 — Lean 4: elan from Homebrew, lean.nvim
 
-Done on: **pro**.
+Done on: **pro**, **mini** (also needed `brew upgrade neovim`: mini was on 0.11, lean.nvim needs 0.12+).
 
 ### What changed in the repo
 
@@ -93,7 +164,7 @@ Done on: **pro**.
 
 ## 2026-11-27 — `cswap` package: claude-swap account per Claude model
 
-Done on: **pro**.
+Done on: **pro**. **mini**: step 1 only (claude-swap isn't set up on mini, so steps 2–3 don't apply).
 
 ### What changed in the repo
 
@@ -138,7 +209,7 @@ Done on: **pro**.
 
 ## 2026-11-27 — Drop thefuck and Homebrew python@3.13, safer `please`, git autocorrect
 
-Done on: **pro**.
+Done on: **pro**. **mini** (python@3.13 kept: liblqr and shared-mime-info still depend on it).
 
 ### What changed in the repo
 
@@ -176,7 +247,7 @@ Done on: **pro**.
 
 ## 2026-11-27 — Real TERM values, unique PATH, drop azure-cli and pipx
 
-Done on: **pro**: all except step 3 (tmux restart left to the user, it closes open sessions).
+Done on: **pro**: all except step 3 (tmux restart left to the user, it closes open sessions). **mini**: all except step 3 (same reason).
 
 ### What changed in the repo
 
@@ -232,7 +303,7 @@ Done on: **pro**: all except step 3 (tmux restart left to the user, it closes op
 
 ## 2026-11-27 — Drop pyenv; `python` comes from uv
 
-Done on: **pro**.
+Done on: **pro**, **mini** (16 old project `.venv`s on pyenv's Pythons were left broken: unused; `uv sync` rebuilds one if needed).
 
 Run the "uv package" entry below first.
 
@@ -297,7 +368,7 @@ Run the "uv package" entry below first.
 
 ## 2026-11-27 — uv package: uv-managed Pythons only
 
-Done on: **pro**.
+Done on: **pro**, **mini**.
 
 ### What changed in the repo
 
@@ -342,7 +413,7 @@ Done on: **pro**.
 
 ## 2026-11-09 — Remove oh-my-claudecode, own status line
 
-Done on: **pro**.
+Done on: **pro**, **mini**.
 
 ### What changed in the repo
 
@@ -396,7 +467,7 @@ Done on: **pro**.
 
 ## 2026-10-17 — History rewrite, claude package holds only settings, leak guard
 
-Done on: **pro**.
+Done on: **pro**. **mini** (`leak-patterns` and `automode.local.json` come from the private repo, see the 2026-12-24 entry; steps 1–2 not needed, its last commit predated the rewrite so the pull fast-forwarded).
 
 ### What changed in the repo
 
@@ -460,7 +531,7 @@ Done on: **pro**.
 
 ## 2026-10-01 — Global gitignore, dotstow, ~/.zshrc.local, new-machine checklist
 
-Done on: **pro**.
+Done on: **pro**, **mini**.
 
 ### What changed in the repo
 
@@ -491,7 +562,7 @@ Done on: **pro**.
 
 ## 2026-10-01 — Shell color scripts copied into the dotfiles
 
-Done on: **pro**.
+Done on: **pro**, **mini**.
 
 ### What changed in the repo
 
@@ -521,7 +592,7 @@ Done on: **pro**.
 
 ## 2026-10-01 — zsh cleanup and speed-ups
 
-Done on: **pro**.
+Done on: **pro**, **mini**.
 
 ### What changed in the repo
 
@@ -546,7 +617,7 @@ Done on: **pro**.
 
 ## 2026-10-01 — Stow k9s, nap and a shared brewsync config
 
-Done on: **pro**.
+Done on: **pro**, **mini**.
 
 ### What changed in the repo
 
@@ -602,7 +673,7 @@ Run in `~/dotfiles` after pulling.
 
 ## 2026-10-01 — Remove Kulala, Cursor, Antigravity, Warp, neofetch; fix AeroSpace cask name
 
-Done on: **pro** (all steps). **air**: tap trust only.
+Done on: **pro** (all steps), **mini** (all steps). **air**: tap trust only.
 
 ### What changed in the repo
 

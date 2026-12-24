@@ -74,11 +74,13 @@ The `.zshrc` detects machine via hostname and sets `$MACHINE` to `air`, `mini`, 
 - **Tmux**: TPM plugin manager, Catppuccin theme, prefix `Ctrl+b` (local) / `Ctrl+a` (SSH)
 - **Zsh**: Starship prompt, plugins via Homebrew, integrations with zoxide, fzf, nvm
 - **Python**: uv only (no pyenv). The `uv` package sets `python-preference = "only-managed"`, so venvs and uv tools always link to uv-downloaded Pythons that Homebrew can't remove. `python`/`python3` are uv's default (`uv python install 3.14 --default`) in `~/.local/bin`, which `.zprofile` puts first on PATH. ruff and pyright come from Homebrew, not `uv tool`, since a uv copy in `~/.local/bin` would shadow them.
-- **Claude Code**: the `claude` package holds only hand-written files (`settings.json`, `CLAUDE.md`, `package-manager.json`, `hud/` (status line)). `~/.claude/skills` is a real folder, never stowed: Claude Code syncs account skills into it, and third-party skills come from plugins enabled in `settings.json`. Work-specific `autoMode` entries live in the untracked `~/.claude/automode.local.json`, loaded by a `claude --settings` alias in `~/.zshrc.local`.
+- **Claude Code**: the `claude` package holds only hand-written files (`settings.json`, `CLAUDE.md`, `package-manager.json`, `hud/` (status line)). `~/.claude/skills` is a real folder, never stowed: Claude Code syncs account skills into it, and third-party skills come from plugins enabled in `settings.json`. Work-specific `autoMode` entries live in `~/.claude/automode.local.json` (from the private repo's `work` package, never committed here), loaded by a `claude --settings` alias in `~/.zshrc.local`.
 
 ### Public Repo: Never Commit Private Data
 
-This repo is public. Commit only settings, never work details, generated files or credentials; machine-only or private values go in untracked files (`~/.zshrc.local`, `~/.gitconfig-local`, `~/.claude/automode.local.json`). `.githooks/pre-commit` (enable per clone with `git config core.hooksPath .githooks`) refuses generated paths, credential-like strings and any regex listed in the untracked `~/.config/dotfiles/leak-patterns`.
+This repo is public. Commit only settings, never work details, generated files or credentials; machine-only or private values go in untracked files (`~/.zshrc.local`, `~/.gitconfig-local`). `.githooks/pre-commit` (enable per clone with `git config core.hooksPath .githooks`) refuses generated paths, credential-like strings and any regex listed in `~/.config/dotfiles/leak-patterns`, which is never committed here.
+
+Private config that should sync between machines goes in the private companion repo, `~/dotfiles-private` (`asamgx/dotfiles-private`): machine guide for agents, SSH hosts, leak patterns, work auto-mode rules. This repo may mention it and its setup steps, but never its private contents: no IPs, Tailscale names, SSH hosts, or work or client names. Machine nicknames and LocalHostNames are fine. Per-machine steps for both repos go in this `CHANGELOG.md`.
 
 ### Files Ignored by Stow
 

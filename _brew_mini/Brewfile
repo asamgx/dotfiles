@@ -1,18 +1,16 @@
-tap "anomalyco/tap"
-tap "charmbracelet/tap"
-tap "derailed/k9s"
-tap "f1bonacc1/tap"
-tap "hashicorp/tap"
-tap "jesseduffield/lazygit"
-tap "nikitabobko/tap"
-tap "oven-sh/bun"
+tap "anomalyco/tap", trusted: true
+tap "charmbracelet/tap", trusted: true
+tap "derailed/k9s", trusted: true
+tap "f1bonacc1/tap", trusted: true
+tap "hashicorp/tap", trusted: true
+tap "jesseduffield/lazygit", trusted: true
+tap "nikitabobko/tap", trusted: true
+tap "oven-sh/bun", trusted: true
 
 # Portable ASCII art graphics library
 brew "aalib"
 # The AI coding agent built for the terminal.
 brew "anomalyco/tap/opencode"
-# Microsoft Azure CLI 2.0
-brew "azure-cli"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Resource monitor. C++ version and continuation of bashtop and bpytop
@@ -27,10 +25,10 @@ brew "charmbracelet/tap/freeze"
 brew "charmbracelet/tap/skate"
 # Utility for connecting securely to your Cloud SQL instances
 brew "cloud-sql-proxy"
-# CLI tool for Cloudflare Workers
-brew "cloudflare-wrangler"
 # Console Matrix
 brew "cmatrix"
+# GNU File, Shell, and Text utilities
+brew "coreutils"
 # Apjanke's fork of the classic cowsay project
 brew "cowsay"
 # Securely send things from one computer to another
@@ -39,8 +37,12 @@ brew "croc"
 brew "curlie"
 # Lightweight, framework-agnostic database migration tool
 brew "dbmate"
+# Process manager for dev and prod
+brew "dekit"
 # Kubernetes CLI To Manage Your Clusters In Style!
 brew "derailed/k9s/k9s"
+# Lean Theorem Prover installer and version manager
+brew "elan-init"
 # Modern, maintained replacement for ls
 brew "eza"
 brew "f1bonacc1/tap/process-compose"
@@ -106,10 +108,8 @@ brew "lolcat"
 brew "lsd"
 # Mac App Store command-line interface
 brew "mas"
-# Run multiple commands in parallel
-brew "mprocs"
-# Fast, highly customisable system info script
-brew "neofetch"
+# Deep clean and optimize your Mac
+brew "mole"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # Net top tool grouping bandwidth per process
@@ -126,18 +126,14 @@ brew "openssl@3"
 brew "oven-sh/bun/bun"
 # Password manager
 brew "pass"
-# Execute binaries from Python packages in isolated environments
-brew "pipx"
+# Package compiler and linker metadata toolkit
+brew "pkgconf"
 # PDF rendering library (based on the xpdf-3.0 code base)
 brew "poppler"
 # Object-relational database system
 brew "postgresql@16"
 # Modern API client that lives in your terminal
 brew "posting"
-# Python version management
-brew "pyenv"
-# Pyenv plugin to manage virtualenv
-brew "pyenv-virtualenv"
 # Fast type checker and IDE for Python
 brew "pyrefly"
 # Static type checker for Python
@@ -148,6 +144,8 @@ brew "python@3.11"
 brew "reattach-to-user-namespace"
 # Persistent key-value database, with built-in net interface
 brew "redis"
+# SVG rendering tool and library
+brew "resvg"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Utility that provides fast incremental file transfer
@@ -164,12 +162,12 @@ brew "sox"
 brew "starship"
 # Organize software neatly under a single directory tree (e.g. /usr/local)
 brew "stow"
+# Easiest, most secure way to use WireGuard and 2FA
+brew "tailscale"
 # Tool Command Language
 brew "tcl-tk@8"
 # User interface to the TELNET protocol
 brew "telnet"
-# Programmatically correct mistyped console commands
-brew "thefuck"
 # Terminal multiplexer
 brew "tmux"
 # Display directories as trees (with optional color/HTML output)
@@ -186,6 +184,8 @@ brew "websocat"
 brew "wget"
 # Library to create, extract, and modify Windows Imaging files
 brew "wimlib"
+# CLI tool for Cloudflare Workers
+brew "wrangler"
 # General-purpose data compression with high compression ratio
 brew "xz"
 # Blazing fast terminal file manager written in Rust, based on async I/O
@@ -207,14 +207,8 @@ brew "zsh-you-should-use"
 cask "alt-tab"
 # Android SDK component
 cask "android-platform-tools"
-# Tool to flash OS images to SD cards & USB drives
-cask "balenaetcher"
-# Compare files and folders
-cask "beyond-compare"
-# Desktop password and login vault
+# Open source desktop password manager with encrypted vault and autofilling
 cask "bitwarden"
-# Web browser focusing on privacy
-cask "brave-browser"
 # OpenAI's official ChatGPT desktop app
 cask "chatgpt"
 # Anthropic's official Claude AI desktop app
@@ -227,26 +221,22 @@ cask "cloudflare-warp"
 cask "codex"
 # Universal database tool and SQL client
 cask "dbeaver-community"
-# Voice and text chat software
-cask "discord"
 # Utility that prevents the system from going to sleep
 cask "domzilla-caffeine"
+# Tool to flash OS images to SD cards & USB drives
+cask "etcher"
+# JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
+# Icon-only font providing Nerd Fonts symbols for terminal fallback
 cask "font-symbols-only-nerd-font"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
-# Free and open-source image editor
-cask "gimp"
-# Desktop client for GitHub repositories
-cask "github"
 # Web browser
 cask "google-chrome"
 # Graphically shows disk usage within a file system
 cask "grandperspective"
 # Utility to hide menu bar items
 cask "hiddenbar"
-# Terminal emulator as alternative to Apple's Terminal app
-cask "iterm2"
 # Keyboard customiser
 cask "karabiner-elements"
 # Open-source keystroke visualiser
@@ -257,16 +247,14 @@ cask "lens"
 cask "localsend"
 # Open-source firewall to block unknown outgoing connections
 cask "lulu"
-# Connect to your Android devices
-cask "macdroid"
+# Meet, chat, call, and collaborate in just one place
+cask "microsoft-teams"
 # Reverse proxy, secure introspectable tunnels to localhost
 cask "ngrok"
 # AeroSpace is an i3-like tiling window manager for macOS
 cask "nikitabobko/tap/aerospace"
 # App to write, plan, collaborate, and get organised
 cask "notion"
-# Calculator and converter application
-cask "numi"
 # Open-source software for live streaming and screen recording
 cask "obs"
 # Knowledge base that works on top of a local folder of plain text Markdown files
@@ -285,8 +273,6 @@ cask "raycast"
 cask "slack"
 # Music streaming service
 cask "spotify"
-# Spotify and iTunes in the menu bar
-cask "spotmenu"
 # System monitor for the menu bar
 cask "stats"
 # Open-source media center
@@ -308,16 +294,6 @@ cask "whatsapp"
 # Multiplayer code editor
 cask "zed"
 
-mas "AmorphousDiskMark", id: 1168254295
-mas "Bitwarden", id: 1352778147
-mas "Hidden Bar", id: 1452453066
-mas "Keynote", id: 409183694
-mas "Pages", id: 409201541
-mas "Numbers", id: 409203825
-mas "Blackmagic Disk Speed Test", id: 425264550
-mas "Xcode", id: 497799835
-mas "Amphetamine", id: 937984704
-mas "AmorphousDiskMark", id: 1168254295
 mas "Amphetamine", id: 937984704
 mas "Bitwarden", id: 1352778147
 mas "Blackmagic Disk Speed Test", id: 425264550

@@ -197,3 +197,15 @@ machines:
             mas:
                 - AmorphousDiskMark
                 - Hidden Bar
+    mini:
+        categories: []
+        packages:
+            brew:
+                - python@3.12
+            vscode:
+                - ms-azuretools.vscode-containers
+                - ms-python.vscode-pylance
+                - ms-python.vscode-python-envs
+                - ms-vscode.cpptools
+            mas:
+                - iMovie

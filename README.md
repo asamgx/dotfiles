@@ -52,6 +52,7 @@ trim it) before step 6.
    (reference copy only) and the other machines' Brewfiles:
 
    ```bash
+   mkdir -p ~/.claude/skills    # must be real folders, or stow links all of ~/.claude into this public repo
    dotstow -nv                  # dry run
    dotstow
    ```
@@ -79,11 +80,18 @@ trim it) before step 6.
    in `~/.zshrc.local`.
 
 10. **Leak guard** (this repo is public): enable the pre-commit hook and list private terms to block,
-    one regex per line, in an untracked file:
+    one regex per line, in `~/.config/dotfiles/leak-patterns` (comes from the private repo, step 11):
 
     ```bash
     git -C ~/dotfiles config core.hooksPath .githooks
-    mkdir -p ~/.config/dotfiles && $EDITOR ~/.config/dotfiles/leak-patterns   # copy from another machine
+    ```
+
+11. **Private companion repo**: `asamgx/dotfiles-private` holds what can't be public (machine guide for
+    agents, SSH hosts, leak patterns). Needs GitHub SSH access; its README has the remaining step:
+
+    ```bash
+    git clone git@github.com:asamgx/dotfiles-private.git ~/dotfiles-private
+    stow -d ~/dotfiles-private -t ~ --no-folding agents ssh   # add `work` on work machines
     ```
 
 `CHANGELOG.md` lists migration steps for machines that were already set up. A machine set up from

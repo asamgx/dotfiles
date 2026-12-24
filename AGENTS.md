@@ -8,6 +8,8 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/) fo
 
 **Target platform**: macOS (Apple Silicon - Homebrew at `/opt/homebrew`)
 
+**Public repo**: never commit private data. Private config lives in the companion repo `~/dotfiles-private` (`asamgx/dotfiles-private`); see "Public Repo" in `CLAUDE.md` for what goes where.
+
 ## Directory Structure
 
 ```
