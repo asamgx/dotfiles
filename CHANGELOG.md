@@ -5,6 +5,49 @@ Each entry lists what changed and what to run on every machine that hasn't done 
 "Done on" tracks progress per machine; a machine with steps still open is listed as
 `**machine**: all except step N (reason)`.
 
+## 2026-12-25 — AeroSpace 0.23: native tabs count as one window
+
+Done on: **pro**.
+
+### What changed in the repo
+
+- `aerospace.toml` sets `experimental-native-tabs = true`, so tabs in Ghostty and Finder no longer
+  take up a tile each. It needs AeroSpace 0.22 or later; older versions don't know the option.
+- `aerospace.toml` moves to `config-version = 2`, with `persistent-workspaces` listed explicitly. On
+  version 1, the new AeroSpace shows a warning icon in the menu bar.
+- Ghostty: `cmd+shift+t` opens a new tab (`cmd+t` is the quick terminal). This part only needs a
+  pull and a Ghostty config reload (`cmd+shift+,`).
+
+### Steps for each machine
+
+1. **Upgrade AeroSpace.** If Homebrew refuses the untrusted tap, run the `brew trust` line first:
+
+   ```sh
+   # brew trust --cask nikitabobko/tap/aerospace
+   brew update
+   if brew list --cask aerospace &>/dev/null; then brew upgrade --cask nikitabobko/tap/aerospace; fi
+   ```
+
+2. **Restart AeroSpace** if it is running (skip on a machine that doesn't use it). Reloading the config
+   isn't enough. The restart can move every window to one workspace, so ask the user first. If
+   macOS asks for Accessibility permission again, the user has to approve it:
+
+   ```sh
+   if pgrep -xq AeroSpace; then
+     osascript -e 'quit app "AeroSpace"'
+     while pgrep -xq AeroSpace; do sleep 0.5; done
+     open -a AeroSpace
+   fi
+   ```
+
+3. **Verify:**
+
+   ```sh
+   brew list --cask --versions aerospace   # 0.22 or later
+   aerospace --version                     # if running: client and server match
+   aerospace reload-config --dry-run --no-gui && echo ok   # if running
+   ```
+
 ## 2026-12-24 — Private companion repo, machine guide for agents
 
 Done on: **mini**, **pro**.

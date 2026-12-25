@@ -12,6 +12,8 @@ window-decoration = true
 mouse-hide-while-typing = true
 keybind = shift+enter=text:\n
 keybind = global:cmd+t=toggle_quick_terminal
+# cmd+t is taken above. This replaces the default undo on cmd+shift+t; cmd+z still does that.
+keybind = cmd+shift+t=new_tab
 clipboard-write = allow
 clipboard-read  = allow
 copy-on-select  = clipboard

@@ -1,6 +1,18 @@
 # Place a copy of this config to ~/.aerospace.toml
 # After that, you can edit ~/.aerospace.toml to your liking
 
+# Without this, AeroSpace assumes version 1 and shows a warning icon in the menu bar.
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
+
+# Workspaces kept even when empty. Version 1 inferred these from the 'workspace' bindings below;
+# version 2 needs them listed.
+persistent-workspaces = [
+    '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B',
+    'C', 'D', 'E', 'F', 'G', 'I', 'M', 'N', 'O', 'P', 'Q',
+    'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+]
+
 # You can use it to add commands that run after login to macOS user session.
 # 'start-at-login' needs to be 'true' for 'after-login-command' to work
 # Available commands: https://nikitabobko.github.io/AeroSpace/commands
@@ -13,6 +25,11 @@ after-startup-command = []
 
 # Start AeroSpace at login
 start-at-login = true
+
+# Treat macOS native tabs (Ghostty, Finder) as one window instead of one window per tab.
+# Needs AeroSpace 0.22+ and an app restart (reload-config isn't enough). Experimental:
+# 'close' closes the tab, not the window. https://github.com/nikitabobko/AeroSpace/issues/68
+experimental-native-tabs = true
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true
