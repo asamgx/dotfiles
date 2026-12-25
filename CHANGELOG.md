@@ -7,7 +7,7 @@ Each entry lists what changed and what to run on every machine that hasn't done 
 
 ## 2026-12-25 — AeroSpace 0.23: native tabs count as one window
 
-Done on: **pro**.
+Done on: **pro**, **mini**.
 
 ### What changed in the repo
 
